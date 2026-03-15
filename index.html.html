@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Futures & Options Quiz | Financial Derivatives</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --deep: #0d1f3c;
+    --card: #112244;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --accent: #4a90d9;
+    --green: #2ecc71;
+    --red: #e74c3c;
+    --text: #e8eaf0;
+    --muted: #8899bb;
+    --border: rgba(201,168,76,0.25);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 10% 20%, rgba(74,144,217,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 90% 80%, rgba(201,168,76,0.06) 0%, transparent 60%);
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: rgba(10,22,40,0.95);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    position: sticky; top:0; z-index:100;
+    backdrop-filter: blur(12px);
+  }
+  .header-inner {
+    max-width: 900px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { display:flex; align-items:center; gap:12px; }
+  .logo-icon {
+    width:38px; height:38px; background: linear-gradient(135deg,var(--gold),var(--accent));
+    border-radius:8px; display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+  }
+  .logo-text { font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--gold); }
+  .logo-sub { font-size:0.72rem; color:var(--muted); display:block; }
+  #timer-box {
+    background: var(--card); border:1px solid var(--border);
+    border-radius:8px; padding:8px 18px; text-align:center;
+    display:none;
+  }
+  #timer-box span { font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--gold); }
+  #timer-box small { display:block; font-size:0.65rem; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
+
+  /* ── PANELS ── */
+  .panel {
+    max-width: 620px; margin: 40px auto; padding: 0 16px;
+    animation: fadeUp 0.5s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(24px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px 32px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+
+  /* ── WELCOME ── */
+  .welcome-badge {
+    display:inline-block;
+    background: linear-gradient(90deg,rgba(201,168,76,0.15),rgba(74,144,217,0.1));
+    border: 1px solid var(--border);
+    border-radius:20px; padding:5px 16px;
+    font-size:0.72rem; letter-spacing:2px; text-transform:uppercase;
+    color:var(--gold); margin-bottom:20px;
+  }
+  h1.title {
+    font-family:'Playfair Display',serif;
+    font-size:2rem; line-height:1.25;
+    color:#fff; margin-bottom:8px;
+  }
+  h1.title em { color:var(--gold); font-style:normal; }
+  .subtitle { color:var(--muted); font-size:0.9rem; margin-bottom:28px; line-height:1.6; }
+  .info-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:28px;
+  }
+  .info-tile {
+    background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07);
+    border-radius:10px; padding:14px 16px;
+  }
+  .info-tile .val { font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--gold); }
+  .info-tile .lbl { font-size:0.7rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom:18px; }
+  label { display:block; font-size:0.78rem; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:7px; }
+  input[type=text], input[type=email] {
+    width:100%; background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:9px; padding:13px 16px;
+    color:#fff; font-family:'DM Sans',sans-serif; font-size:0.95rem;
+    outline:none; transition:border-color 0.2s;
+  }
+  input:focus { border-color:var(--gold); background:rgba(201,168,76,0.05); }
+  input::placeholder { color:var(--muted); }
+  .err { color:var(--red); font-size:0.78rem; margin-top:5px; display:none; }
+
+  /* ── BUTTONS ── */
+  .btn-primary {
+    width:100%; padding:15px; border:none; border-radius:10px; cursor:pointer;
+    background: linear-gradient(135deg,var(--gold),#b8860b);
+    color:#0a1628; font-family:'DM Sans',sans-serif; font-size:1rem; font-weight:700;
+    letter-spacing:0.5px; transition:all 0.2s; margin-top:6px;
+  }
+  .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(201,168,76,0.35); }
+  .btn-primary:active { transform:translateY(0); }
+  .btn-primary:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+  /* ── QUIZ ── */
+  #quiz-panel { display:none; }
+  .progress-bar-wrap {
+    background:rgba(255,255,255,0.07); border-radius:50px; height:6px; margin-bottom:28px; overflow:hidden;
+  }
+  .progress-bar-fill {
+    height:100%; background:linear-gradient(90deg,var(--gold),var(--accent));
+    border-radius:50px; transition:width 0.4s ease;
+  }
+  .q-counter {
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;
+  }
+  .q-counter span { font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+  .q-counter strong { color:var(--gold); }
+
+  .question-text {
+    font-family:'Playfair Display',serif;
+    font-size:1.13rem; line-height:1.6; color:#fff;
+    margin-bottom:22px;
+    padding-bottom:18px; border-bottom:1px solid rgba(255,255,255,0.07);
+  }
+
+  .options-list { list-style:none; }
+  .options-list li { margin-bottom:11px; }
+  .opt-label {
+    display:flex; align-items:center; gap:14px;
+    background:rgba(255,255,255,0.04); border:1.5px solid rgba(255,255,255,0.09);
+    border-radius:10px; padding:13px 16px; cursor:pointer;
+    transition:all 0.18s; position:relative;
+  }
+  .opt-label:hover { border-color:rgba(201,168,76,0.45); background:rgba(201,168,76,0.06); }
+  .opt-label input[type=radio] { display:none; }
+  .opt-marker {
+    width:26px; height:26px; flex-shrink:0;
+    border-radius:50%; border:2px solid var(--muted);
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.7rem; font-weight:700; color:var(--muted);
+    transition:all 0.18s;
+  }
+  .opt-label.selected { border-color:var(--gold); background:rgba(201,168,76,0.1); }
+  .opt-label.selected .opt-marker { background:var(--gold); border-color:var(--gold); color:#0a1628; }
+  .opt-text { font-size:0.92rem; line-height:1.4; }
+
+  .quiz-nav {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:26px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.07);
+  }
+  .btn-ghost {
+    background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12);
+    border-radius:8px; padding:10px 20px; cursor:pointer; color:var(--text);
+    font-family:'DM Sans',sans-serif; font-size:0.88rem; transition:all 0.18s;
+  }
+  .btn-ghost:hover { background:rgba(255,255,255,0.1); }
+  .btn-next {
+    background:linear-gradient(135deg,var(--accent),#2563a8);
+    border:none; border-radius:8px; padding:10px 26px; cursor:pointer;
+    color:#fff; font-family:'DM Sans',sans-serif; font-size:0.88rem; font-weight:600;
+    transition:all 0.18s;
+  }
+  .btn-next:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(74,144,217,0.4); }
+  .btn-submit-final {
+    background:linear-gradient(135deg,var(--green),#27ae60);
+    border:none; border-radius:8px; padding:10px 26px; cursor:pointer;
+    color:#fff; font-family:'DM Sans',sans-serif; font-size:0.88rem; font-weight:700;
+    transition:all 0.18s;
+  }
+  .btn-submit-final:hover { box-shadow:0 4px 14px rgba(46,204,113,0.4); }
+
+  .unanswered-warning {
+    background:rgba(231,76,60,0.1); border:1px solid rgba(231,76,60,0.3);
+    border-radius:8px; padding:11px 14px; font-size:0.82rem; color:#ff8a7a;
+    margin-top:14px; display:none;
+  }
+
+  /* Dot navigator */
+  .dot-nav {
+    display:flex; flex-wrap:wrap; gap:7px; margin:18px 0;
+    justify-content:center;
+  }
+  .dot {
+    width:28px; height:28px; border-radius:50%;
+    background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.68rem; cursor:pointer; color:var(--muted); transition:all 0.18s;
+  }
+  .dot.answered { background:rgba(46,204,113,0.2); border-color:var(--green); color:var(--green); }
+  .dot.current { border-color:var(--gold); color:var(--gold); font-weight:700; }
+
+  /* ── RESULT ── */
+  #result-panel { display:none; }
+  .result-score-ring {
+    width:130px; height:130px; border-radius:50%;
+    background: conic-gradient(var(--gold) 0deg, var(--gold) var(--score-deg, 0deg), rgba(255,255,255,0.07) var(--score-deg, 0deg));
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 24px;
+    box-shadow:0 0 32px rgba(201,168,76,0.3);
+  }
+  .result-score-inner {
+    width:104px; height:104px; border-radius:50%;
+    background: var(--card);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .score-big { font-family:'Playfair Display',serif; font-size:2.1rem; color:var(--gold); line-height:1; }
+  .score-denom { font-size:0.75rem; color:var(--muted); }
+  .result-name { font-family:'Playfair Display',serif; font-size:1.3rem; text-align:center; margin-bottom:6px; }
+  .result-grade {
+    text-align:center; font-size:0.8rem; font-weight:600; text-transform:uppercase;
+    letter-spacing:2px; margin-bottom:24px; color:var(--gold);
+  }
+  .result-breakdown {
+    display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:22px;
+  }
+  .rb-tile {
+    background:rgba(255,255,255,0.04); border-radius:10px; padding:14px 10px; text-align:center;
+  }
+  .rb-tile .rval { font-family:'Playfair Display',serif; font-size:1.4rem; }
+  .rb-tile .rlbl { font-size:0.67rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+  .rval.correct { color:var(--green); }
+  .rval.wrong { color:var(--red); }
+  .rval.total { color:var(--accent); }
+  .result-msg {
+    background:rgba(201,168,76,0.08); border:1px solid var(--border);
+    border-radius:10px; padding:16px; text-align:center; font-size:0.88rem; color:var(--muted);
+    line-height:1.6; margin-bottom:20px;
+  }
+  .review-list { margin-top:6px; }
+  .rev-item {
+    background:rgba(255,255,255,0.03); border-radius:9px; padding:14px;
+    margin-bottom:9px; border-left:3px solid transparent;
+  }
+  .rev-item.correct-ans { border-left-color:var(--green); }
+  .rev-item.wrong-ans   { border-left-color:var(--red); }
+  .rev-q { font-size:0.82rem; color:var(--muted); margin-bottom:6px; }
+  .rev-a { font-size:0.88rem; }
+  .rev-correct { color:var(--green); font-size:0.78rem; margin-top:4px; }
+  .rev-wrong-note { color:var(--red); font-size:0.78rem; }
+
+  /* ── ADMIN ── */
+  #admin-panel { display:none; }
+  .admin-header { margin-bottom:22px; text-align:center; }
+  .admin-table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+  th {
+    background:rgba(201,168,76,0.12); color:var(--gold); padding:10px 14px;
+    text-align:left; font-size:0.72rem; text-transform:uppercase; letter-spacing:1px;
+    border-bottom:1px solid var(--border);
+  }
+  td { padding:11px 14px; border-bottom:1px solid rgba(255,255,255,0.05); color:var(--text); }
+  tr:hover td { background:rgba(255,255,255,0.03); }
+  .badge {
+    display:inline-block; padding:3px 10px; border-radius:20px; font-size:0.72rem; font-weight:600;
+  }
+  .badge-gold { background:rgba(201,168,76,0.2); color:var(--gold); }
+  .badge-green { background:rgba(46,204,113,0.2); color:var(--green); }
+  .badge-red { background:rgba(231,76,60,0.2); color:#ff7b7b; }
+  .admin-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:22px; }
+  .stat-box {
+    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+    border-radius:10px; padding:14px; text-align:center;
+  }
+  .stat-val { font-family:'Playfair Display',serif; font-size:1.6rem; color:var(--gold); }
+  .stat-lbl { font-size:0.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+  #admin-btn {
+    position:fixed; bottom:18px; right:18px; z-index:200;
+    background:rgba(10,22,40,0.85); border:1px solid var(--border);
+    border-radius:50%; width:44px; height:44px; font-size:18px; cursor:pointer;
+    backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center;
+  }
+  #admin-btn:hover { border-color:var(--gold); }
+
+  /* ── CLOSED ── */
+  #closed-panel {
+    display:none; text-align:center; padding:60px 24px;
+  }
+  .closed-icon { font-size:4rem; margin-bottom:20px; }
+  .closed-title { font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--red); margin-bottom:12px; }
+  .closed-sub { color:var(--muted); font-size:0.9rem; line-height:1.6; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:500;
+    display:none; align-items:center; justify-content:center; padding:16px;
+    backdrop-filter:blur(4px);
+  }
+  .modal-overlay.open { display:flex; }
+  .modal-box {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:32px 28px; max-width:400px; width:100%; text-align:center;
+  }
+  .modal-icon { font-size:2.5rem; margin-bottom:16px; }
+  .modal-title { font-family:'Playfair Display',serif; font-size:1.3rem; margin-bottom:10px; }
+  .modal-sub { color:var(--muted); font-size:0.88rem; line-height:1.5; margin-bottom:24px; }
+  .modal-actions { display:flex; gap:12px; justify-content:center; }
+  .btn-cancel {
+    background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);
+    border-radius:8px; padding:10px 22px; cursor:pointer; color:var(--text);
+    font-family:'DM Sans',sans-serif; font-size:0.88rem;
+  }
+  .btn-confirm {
+    background:linear-gradient(135deg,var(--green),#27ae60);
+    border:none; border-radius:8px; padding:10px 22px; cursor:pointer;
+    color:#fff; font-family:'DM Sans',sans-serif; font-size:0.88rem; font-weight:700;
+  }
+
+  /* ── CSV DOWNLOAD ── */
+  .btn-csv {
+    background:rgba(74,144,217,0.15); border:1px solid rgba(74,144,217,0.3);
+    border-radius:8px; padding:9px 18px; cursor:pointer; color:var(--accent);
+    font-family:'DM Sans',sans-serif; font-size:0.82rem; font-weight:600;
+    margin-top:14px; display:inline-block;
+  }
+  .btn-close-quiz {
+    background:rgba(231,76,60,0.15); border:1px solid rgba(231,76,60,0.3);
+    border-radius:8px; padding:9px 18px; cursor:pointer; color:#ff7b7b;
+    font-family:'DM Sans',sans-serif; font-size:0.82rem; font-weight:600;
+    margin-top:8px; display:inline-block; margin-left:10px;
+  }
+
+  @media(max-width:480px){
+    .card { padding:24px 18px; }
+    h1.title { font-size:1.6rem; }
+    .info-grid { grid-template-columns:1fr 1fr; }
+    .result-breakdown { grid-template-columns:1fr 1fr 1fr; }
+    .admin-stats { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">📈</div>
+      <div>
+        <div class="logo-text">F&O Quiz</div>
+        <span class="logo-sub">Financial Derivatives · Assignment</span>
+      </div>
+    </div>
+    <div id="timer-box">
+      <span id="timer-display">30:00</span>
+      <small>Time Left</small>
+    </div>
+  </div>
+</header>
+
+<!-- CLOSED PANEL -->
+<div id="closed-panel" class="panel">
+  <div class="closed-icon">🔒</div>
+  <div class="closed-title">Quiz Closed</div>
+  <div class="closed-sub">This quiz has been closed by the professor.<br>No further attempts are allowed.</div>
+</div>
+
+<!-- WELCOME PANEL -->
+<div id="welcome-panel" class="panel">
+  <div class="card">
+    <div class="welcome-badge">📚 Assignment · Academic Year 2024–25</div>
+    <h1 class="title">Futures &amp; <em>Options</em><br>Quiz</h1>
+    <p class="subtitle">Financial Derivatives · NSE/BSE India<br>Attempt all 20 questions honestly. Results are displayed immediately after submission.</p>
+    <div class="info-grid">
+      <div class="info-tile"><div class="val">20</div><div class="lbl">Questions</div></div>
+      <div class="info-tile"><div class="val">20</div><div class="lbl">Total Marks</div></div>
+      <div class="info-tile"><div class="val">+1</div><div class="lbl">Correct</div></div>
+      <div class="info-tile"><div class="val">0</div><div class="lbl">No Negative</div></div>
+    </div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="inp-name" placeholder="e.g. Rahul Sharma" autocomplete="off">
+      <div class="err" id="err-name">Please enter your full name.</div>
+    </div>
+    <div class="form-group">
+      <label>Roll Number</label>
+      <input type="text" id="inp-roll" placeholder="e.g. MBA24001" autocomplete="off">
+      <div class="err" id="err-roll">Please enter your roll number.</div>
+    </div>
+    <div class="form-group">
+      <label>Email ID</label>
+      <input type="email" id="inp-email" placeholder="e.g. rahul@university.edu" autocomplete="off">
+      <div class="err" id="err-email">Please enter a valid email address.</div>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()">Begin Quiz →</button>
+  </div>
+</div>
+
+<!-- QUIZ PANEL -->
+<div id="quiz-panel" class="panel">
+  <div class="card">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:5%"></div></div>
+    <div class="q-counter">
+      <span>Question <strong id="q-num">1</strong> of 20</span>
+      <span id="q-answered-count">0 answered</span>
+    </div>
+    <div class="question-text" id="q-text"></div>
+    <ul class="options-list" id="options-list"></ul>
+    <div class="dot-nav" id="dot-nav"></div>
+    <div class="unanswered-warning" id="unanswered-warn">⚠️ Please answer all questions before submitting.</div>
+    <div class="quiz-nav">
+      <button class="btn-ghost" id="btn-prev" onclick="navigate(-1)">← Prev</button>
+      <button class="btn-next" id="btn-next" onclick="navigate(1)">Next →</button>
+      <button class="btn-submit-final" id="btn-submit" style="display:none" onclick="openSubmitModal()">Submit Quiz ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT PANEL -->
+<div id="result-panel" class="panel">
+  <div class="card">
+    <div id="result-score-ring" class="result-score-ring">
+      <div class="result-score-inner">
+        <div class="score-big" id="score-display">0</div>
+        <div class="score-denom">out of 20</div>
+      </div>
+    </div>
+    <div class="result-name" id="result-name-disp"></div>
+    <div class="result-grade" id="result-grade"></div>
+    <div class="result-breakdown">
+      <div class="rb-tile"><div class="rval correct" id="r-correct">0</div><div class="rlbl">Correct</div></div>
+      <div class="rb-tile"><div class="rval wrong" id="r-wrong">0</div><div class="rlbl">Wrong</div></div>
+      <div class="rb-tile"><div class="rval total" id="r-pct">0%</div><div class="rlbl">Score %</div></div>
+    </div>
+    <div class="result-msg" id="result-msg"></div>
+    <details style="margin-top:16px">
+      <summary style="cursor:pointer;color:var(--gold);font-size:0.85rem;font-weight:600;padding:8px 0">📋 Review Answers</summary>
+      <div class="review-list" id="review-list"></div>
+    </details>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel" class="panel" style="max-width:800px">
+  <div class="card">
+    <div class="admin-header">
+      <div class="welcome-badge">🔐 Professor Dashboard</div>
+      <h1 class="title" style="font-size:1.5rem">Student Results</h1>
+    </div>
+    <div class="admin-stats">
+      <div class="stat-box"><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">Submitted</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-avg">–</div><div class="stat-lbl">Avg Score</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-top">–</div><div class="stat-lbl">Top Score</div></div>
+    </div>
+    <div class="admin-table-wrap">
+      <table id="admin-table">
+        <thead><tr><th>#</th><th>Name</th><th>Roll No</th><th>Email</th><th>Score</th><th>Grade</th><th>Time</th></tr></thead>
+        <tbody id="admin-tbody"></tbody>
+      </table>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn-csv" onclick="downloadCSV()">⬇ Download CSV</button>
+      <button class="btn-close-quiz" onclick="toggleQuizStatus()">🔒 Close / Reopen Quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUBMIT MODAL -->
+<div class="modal-overlay" id="submit-modal">
+  <div class="modal-box">
+    <div class="modal-icon">📝</div>
+    <div class="modal-title">Submit Quiz?</div>
+    <div class="modal-sub">Once submitted you cannot change your answers. Make sure you've reviewed all 20 questions.</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Go Back</button>
+      <button class="btn-confirm" onclick="submitQuiz()">Yes, Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN MODAL -->
+<div class="modal-overlay" id="admin-modal">
+  <div class="modal-box">
+    <div class="modal-icon">🔐</div>
+    <div class="modal-title">Professor Access</div>
+    <div class="modal-sub" style="margin-bottom:14px">Enter admin password to view results.</div>
+    <input type="password" id="admin-pwd-inp" placeholder="Password" style="width:100%;margin-bottom:14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:12px 14px;color:#fff;font-family:DM Sans,sans-serif;font-size:0.95rem;outline:none">
+    <div style="color:var(--red);font-size:0.78rem;margin-bottom:12px;display:none" id="admin-err">Incorrect password.</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
+      <button class="btn-confirm" onclick="checkAdmin()">Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN BUTTON -->
+<button id="admin-btn" onclick="openAdminModal()" title="Professor Login">⚙️</button>
+
+<script>
+// ═══════════════════════════════════════════════
+//  QUESTIONS BANK  — 20 F&O Questions (India)
+// ═══════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    q: "A Futures contract is best described as:",
+    opts: ["An option to buy an asset at a future date","A standardised agreement to buy/sell an asset at a predetermined price on a future date","A loan agreement between two parties","A spot market transaction settled T+2"],
+    ans: 1
+  },
+  {
+    q: "On NSE, the lot size of Nifty 50 Futures is currently:",
+    opts: ["25 units","50 units","75 units","100 units"],
+    ans: 1
+  },
+  {
+    q: "A Call Option gives the buyer the right to:",
+    opts: ["Sell the underlying asset at the strike price","Buy the underlying asset at the strike price","Both buy and sell the underlying asset","Receive a fixed dividend"],
+    ans: 1
+  },
+  {
+    q: "In India, equity derivatives on NSE expire on:",
+    opts: ["Last Monday of the month","Last Wednesday of the month","Last Thursday of the month","Last Friday of the month"],
+    ans: 2
+  },
+  {
+    q: "The premium paid to buy an option is also called the:",
+    opts: ["Strike price","Intrinsic value","Option price / Premium","Futures price"],
+    ans: 2
+  },
+  {
+    q: "Which of the following best describes 'Open Interest' in derivatives?",
+    opts: ["Total trading volume in a day","Total number of outstanding/unsettled contracts","Total profit earned by traders","Number of contracts traded in the last hour"],
+    ans: 1
+  },
+  {
+    q: "A Put Option is 'In The Money' (ITM) when:",
+    opts: ["Spot price > Strike price","Spot price = Strike price","Spot price < Strike price","Spot price = 0"],
+    ans: 2
+  },
+  {
+    q: "'Mark-to-Market' (MTM) in Futures trading means:",
+    opts: ["Settling profits/losses daily based on closing price","Locking in the price at the start of the contract","Calculating intrinsic value of options","Adjusting the strike price daily"],
+    ans: 0
+  },
+  {
+    q: "The 'Strike Price' of an option is:",
+    opts: ["The current market price of the underlying","The price at which the option can be exercised","The price paid to buy the option","The settlement price on expiry"],
+    ans: 1
+  },
+  {
+    q: "SEBI regulates the derivatives market in India under which act?",
+    opts: ["Companies Act 2013","Securities Contracts (Regulation) Act, 1956","RBI Act, 1934","Insurance Act, 1938"],
+    ans: 1
+  },
+  {
+    q: "Which Greek measures the sensitivity of an option's price to a ₹1 change in the underlying asset price?",
+    opts: ["Gamma","Theta","Delta","Vega"],
+    ans: 2
+  },
+  {
+    q: "A trader sells a Nifty Futures contract. This position is known as a:",
+    opts: ["Long position","Short position","Neutral position","Covered position"],
+    ans: 1
+  },
+  {
+    q: "Initial Margin in a futures contract is collected to:",
+    opts: ["Pay dividends to the clearinghouse","Cover potential losses from adverse price movements","Pay brokerage fees","Finance the contract premium"],
+    ans: 1
+  },
+  {
+    q: "European options differ from American options in that they:",
+    opts: ["Can only be exercised at expiry","Can be exercised any time before expiry","Have a higher premium","Are only traded on NSE"],
+    ans: 0
+  },
+  {
+    q: "The 'Time Value' of an option decreases as expiry approaches. This phenomenon is called:",
+    opts: ["Delta decay","Gamma risk","Theta decay (Time decay)","Vega risk"],
+    ans: 2
+  },
+  {
+    q: "A 'Long Straddle' strategy involves:",
+    opts: ["Buying a Call and selling a Put at the same strike","Selling both a Call and a Put at the same strike","Buying both a Call and a Put at the same strike and expiry","Buying a Call and buying a Put at different strikes"],
+    ans: 2
+  },
+  {
+    q: "Basis in futures is defined as:",
+    opts: ["Futures Price − Spot Price","Spot Price − Futures Price","Strike Price − Spot Price","Premium − Intrinsic Value"],
+    ans: 1
+  },
+  {
+    q: "Which of the following is NOT a standardised feature of an Exchange-traded Futures contract?",
+    opts: ["Lot size","Expiry date","Contract size","Counterparty name"],
+    ans: 3
+  },
+  {
+    q: "If Nifty Spot is 22,500 and a Nifty 22,500 Call option has a premium of ₹200, the intrinsic value is:",
+    opts: ["₹200","₹0","₹22,500","₹22,300"],
+    ans: 1
+  },
+  {
+    q: "Hedging using futures means:",
+    opts: ["Speculating on price movements for profit","Taking an opposite position in futures to reduce risk of an existing position","Buying futures purely for leverage","Selling futures to earn premium"],
+    ans: 1
+  }
+];
+
+// ═══════════════════════════════════════════════
+//  APP STATE
+// ═══════════════════════════════════════════════
+const ADMIN_PASSWORD = "prof@2025"; // ← CHANGE THIS
+const STORAGE_KEY = "fo_quiz_results";
+const STATUS_KEY  = "fo_quiz_status";
+
+let currentQ    = 0;
+let answers     = new Array(20).fill(null);
+let studentInfo = {};
+let timerInterval;
+let timeLeft    = 30 * 60; // 30 minutes
+
+// ═══════════════════════════════════════════════
+//  QUIZ STATUS
+// ═══════════════════════════════════════════════
+function isQuizClosed() {
+  return localStorage.getItem(STATUS_KEY) === "closed";
+}
+function toggleQuizStatus() {
+  if (isQuizClosed()) {
+    localStorage.removeItem(STATUS_KEY);
+    alert("Quiz reopened! Students can now access it.");
+  } else {
+    localStorage.setItem(STATUS_KEY, "closed");
+    alert("Quiz has been CLOSED. No further attempts allowed.");
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+window.onload = function() {
+  if (isQuizClosed()) {
+    showPanel("closed-panel");
+  }
+};
+
+function showPanel(id) {
+  ["welcome-panel","quiz-panel","result-panel","admin-panel","closed-panel"]
+    .forEach(p => document.getElementById(p).style.display = "none");
+  document.getElementById(id).style.display = "block";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+// ═══════════════════════════════════════════════
+//  REGISTRATION & START
+// ═══════════════════════════════════════════════
+function startQuiz() {
+  if (isQuizClosed()) { showPanel("closed-panel"); return; }
+  const name  = document.getElementById("inp-name").value.trim();
+  const roll  = document.getElementById("inp-roll").value.trim();
+  const email = document.getElementById("inp-email").value.trim();
+  let valid = true;
+
+  document.querySelectorAll(".err").forEach(e => e.style.display = "none");
+
+  if (!name) { document.getElementById("err-name").style.display = "block"; valid = false; }
+  if (!roll) { document.getElementById("err-roll").style.display = "block"; valid = false; }
+  if (!email || !email.includes("@")) { document.getElementById("err-email").style.display = "block"; valid = false; }
+  if (!valid) return;
+
+  studentInfo = { name, roll, email, startTime: new Date().toLocaleString("en-IN") };
+  answers = new Array(20).fill(null);
+  currentQ = 0;
+  showPanel("quiz-panel");
+  buildDotNav();
+  renderQuestion();
+  startTimer();
+  document.getElementById("timer-box").style.display = "block";
+}
+
+// ═══════════════════════════════════════════════
+//  TIMER
+// ═══════════════════════════════════════════════
+function startTimer() {
+  timeLeft = 30 * 60;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      alert("⏰ Time's up! Your quiz will be submitted automatically.");
+      submitQuiz();
+    }
+    if (timeLeft === 300) {
+      document.getElementById("timer-display").style.color = "#e74c3c";
+    }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const m = String(Math.floor(timeLeft / 60)).padStart(2,"0");
+  const s = String(timeLeft % 60).padStart(2,"0");
+  document.getElementById("timer-display").textContent = `${m}:${s}`;
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER QUESTION
+// ═══════════════════════════════════════════════
+const MARKERS = ["A","B","C","D"];
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById("q-num").textContent = currentQ + 1;
+  document.getElementById("q-text").textContent = `Q${currentQ+1}. ${q.q}`;
+  document.getElementById("progress-fill").style.width = `${((currentQ+1)/20)*100}%`;
+
+  const list = document.getElementById("options-list");
+  list.innerHTML = "";
+  q.opts.forEach((opt, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <label class="opt-label ${answers[currentQ]===i?"selected":""}" id="opt-${i}" onclick="selectOption(${i})">
+        <input type="radio" name="option" ${answers[currentQ]===i?"checked":""}>
+        <div class="opt-marker">${MARKERS[i]}</div>
+        <div class="opt-text">${opt}</div>
+      </label>`;
+    list.appendChild(li);
+  });
+
+  const isLast = currentQ === 19;
+  document.getElementById("btn-next").style.display = isLast ? "none" : "inline-block";
+  document.getElementById("btn-submit").style.display = isLast ? "inline-block" : "none";
+  document.getElementById("btn-prev").style.display = currentQ === 0 ? "none" : "inline-block";
+  document.getElementById("unanswered-warn").style.display = "none";
+  updateDots();
+  updateAnsweredCount();
+}
+
+function selectOption(i) {
+  answers[currentQ] = i;
+  document.querySelectorAll(".opt-label").forEach((el,idx) => {
+    el.classList.toggle("selected", idx === i);
+  });
+  updateDots();
+  updateAnsweredCount();
+}
+
+function navigate(dir) {
+  currentQ = Math.max(0, Math.min(19, currentQ + dir));
+  renderQuestion();
+}
+
+function updateAnsweredCount() {
+  const cnt = answers.filter(a => a !== null).length;
+  document.getElementById("q-answered-count").textContent = `${cnt} answered`;
+}
+
+// ═══════════════════════════════════════════════
+//  DOT NAVIGATOR
+// ═══════════════════════════════════════════════
+function buildDotNav() {
+  const nav = document.getElementById("dot-nav");
+  nav.innerHTML = "";
+  for (let i = 0; i < 20; i++) {
+    const d = document.createElement("div");
+    d.className = "dot";
+    d.textContent = i+1;
+    d.id = `dot-${i}`;
+    d.onclick = () => { currentQ = i; renderQuestion(); };
+    nav.appendChild(d);
+  }
+}
+function updateDots() {
+  for (let i = 0; i < 20; i++) {
+    const d = document.getElementById(`dot-${i}`);
+    d.className = "dot";
+    if (answers[i] !== null) d.classList.add("answered");
+    if (i === currentQ) d.classList.add("current");
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  SUBMIT LOGIC
+// ═══════════════════════════════════════════════
+function openSubmitModal() {
+  const unanswered = answers.filter(a => a === null).length;
+  if (unanswered > 0) {
+    document.getElementById("unanswered-warn").textContent = `⚠️ You have ${unanswered} unanswered question(s). Please answer all before submitting.`;
+    document.getElementById("unanswered-warn").style.display = "block";
+    return;
+  }
+  document.getElementById("submit-modal").classList.add("open");
+}
+function closeModal() {
+  document.getElementById("submit-modal").classList.remove("open");
+}
+
+function submitQuiz() {
+  closeModal();
+  clearInterval(timerInterval);
+  document.getElementById("timer-box").style.display = "none";
+
+  let correct = 0;
+  QUESTIONS.forEach((q, i) => { if (answers[i] === q.ans) correct++; });
+  const wrong = 20 - correct;
+  const pct = Math.round((correct / 20) * 100);
+  const deg = Math.round((correct / 20) * 360);
+
+  // Save to storage
+  const record = {
+    name: studentInfo.name,
+    roll: studentInfo.roll,
+    email: studentInfo.email,
+    score: correct,
+    total: 20,
+    pct,
+    time: studentInfo.startTime
+  };
+  const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  existing.push(record);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+
+  // Show result
+  showPanel("result-panel");
+  document.getElementById("score-display").textContent = correct;
+  document.getElementById("result-score-ring").style.setProperty("--score-deg", deg + "deg");
+  document.getElementById("result-name-disp").textContent = studentInfo.name;
+  document.getElementById("r-correct").textContent = correct;
+  document.getElementById("r-wrong").textContent = wrong;
+  document.getElementById("r-pct").textContent = pct + "%";
+
+  let grade, msg;
+  if (pct >= 90)      { grade="Outstanding 🏆"; msg="Excellent performance! You have a thorough understanding of Futures & Options."; }
+  else if (pct >= 75) { grade="Distinction 🥇"; msg="Great work! Strong command over financial derivatives concepts."; }
+  else if (pct >= 60) { grade="First Class 👍"; msg="Good performance. Review a few concepts for a stronger grip."; }
+  else if (pct >= 50) { grade="Pass ✔️"; msg="You have passed. Regular revision of F&O concepts will help you improve."; }
+  else                { grade="Needs Improvement 📖"; msg="Keep studying. Focus on core concepts of Futures & Options and practice more."; }
+
+  document.getElementById("result-grade").textContent = grade;
+  document.getElementById("result-msg").textContent = msg;
+
+  // Review
+  const rev = document.getElementById("review-list");
+  rev.innerHTML = "";
+  QUESTIONS.forEach((q, i) => {
+    const isCorrect = answers[i] === q.ans;
+    const div = document.createElement("div");
+    div.className = `rev-item ${isCorrect?"correct-ans":"wrong-ans"}`;
+    div.innerHTML = `
+      <div class="rev-q">Q${i+1}. ${q.q}</div>
+      <div class="rev-a">${isCorrect?"✅":"❌"} Your answer: <strong>${q.opts[answers[i]] ?? "Not answered"}</strong></div>
+      ${!isCorrect ? `<div class="rev-correct">Correct: ${q.opts[q.ans]}</div>` : ""}
+    `;
+    rev.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  ADMIN PANEL
+// ═══════════════════════════════════════════════
+function openAdminModal() {
+  document.getElementById("admin-pwd-inp").value = "";
+  document.getElementById("admin-err").style.display = "none";
+  document.getElementById("admin-modal").classList.add("open");
+}
+function closeAdminModal() {
+  document.getElementById("admin-modal").classList.remove("open");
+}
+function checkAdmin() {
+  const pwd = document.getElementById("admin-pwd-inp").value;
+  if (pwd === ADMIN_PASSWORD) {
+    closeAdminModal();
+    loadAdminPanel();
+  } else {
+    document.getElementById("admin-err").style.display = "block";
+  }
+}
+document.getElementById("admin-pwd-inp").addEventListener("keydown", e => { if(e.key==="Enter") checkAdmin(); });
+
+function loadAdminPanel() {
+  const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  showPanel("admin-panel");
+  document.getElementById("stat-total").textContent = data.length;
+  if (data.length > 0) {
+    const avg = (data.reduce((s,r)=>s+r.score,0)/data.length).toFixed(1);
+    const top = Math.max(...data.map(r=>r.score));
+    document.getElementById("stat-avg").textContent = avg;
+    document.getElementById("stat-top").textContent = top + "/20";
+  }
+  const tbody = document.getElementById("admin-tbody");
+  tbody.innerHTML = "";
+  data.forEach((r,i) => {
+    const tr = document.createElement("tr");
+    const badgeCls = r.pct>=75?"badge-gold":r.pct>=50?"badge-green":"badge-red";
+    const grade = r.pct>=90?"Outstanding":r.pct>=75?"Distinction":r.pct>=60?"First Class":r.pct>=50?"Pass":"Needs Work";
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.roll}</td>
+      <td style="font-size:0.8rem;color:var(--muted)">${r.email}</td>
+      <td><strong style="color:var(--gold)">${r.score}/20</strong> <small style="color:var(--muted)">(${r.pct}%)</small></td>
+      <td><span class="badge ${badgeCls}">${grade}</span></td>
+      <td style="font-size:0.75rem;color:var(--muted)">${r.time}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function downloadCSV() {
+  const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if (!data.length) { alert("No submissions yet."); return; }
+  const header = ["#","Name","Roll No","Email","Score","Percentage","Grade","Submission Time"];
+  const rows = data.map((r,i) => {
+    const grade = r.pct>=90?"Outstanding":r.pct>=75?"Distinction":r.pct>=60?"First Class":r.pct>=50?"Pass":"Needs Work";
+    return [i+1, r.name, r.roll, r.email, `${r.score}/20`, r.pct+"%", grade, r.time];
+  });
+  const csv = [header, ...rows].map(r => r.map(v=>`"${v}"`).join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "FO_Quiz_Results.csv";
+  a.click();
+}
+</script>
+</body>
+</html>
